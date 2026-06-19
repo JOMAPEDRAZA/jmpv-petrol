@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tanques de Depósito</h1>
+
+<form method="post" class="form inline">
+    <label>Identificador
+        <input name="identificador" placeholder="T-01" required></label>
+    <label>Tipo
+        <select name="tipo_carburante">
+            <option value="Gasolina">Gasolina</option>
+            <option value="Diesel">Diesel</option>
+        </select></label>
+    <label>Capacidad máx. (L)
+        <input type="number" step="0.1" name="capacidad_maxima" required></label>
+    <label>Stock mínimo (L)
+        <input type="number" step="0.1" name="stock_minimo" value="0" required></label>
+    <label>Stock inicial (L)
+        <input type="number" step="0.1" name="stock_inicial" value="0" required></label>
+    <button type="submit">Agregar tanque</button>
+</form>
+
+<table>
+    <thead><tr><th>ID</th><th>Tipo</th><th>Capacidad</th><th>Stock mín.</th><th>Stock actual</th></tr></thead>
+    <tbody>
+    {% for ti in tanques %}
+        <tr>
+            <td>{{ ti.t['identificador'] }}</td>
+            <td>{{ ti.t['tipo_carburante'] }}</td>
+            <td>{{ ti.t['capacidad_maxima'] }} L</td>
+            <td>{{ ti.t['stock_minimo'] }} L</td>
+            <td>{{ ti.stock }} L</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Sin tanques registrados.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

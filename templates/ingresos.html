@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Ingresos — Abastecimiento de Tanques</h1>
+
+<form method="post" class="form inline">
+    <label>Tanque
+        <select name="tanque_id" required>
+            {% for t in tanques %}
+            <option value="{{ t['id'] }}">{{ t['identificador'] }} ({{ t['tipo_carburante'] }})</option>
+            {% endfor %}
+        </select></label>
+    <label>Litros <input type="number" step="0.1" name="litros" required></label>
+    <label>Nº Factura/Remisión <input name="nro_factura"></label>
+    <button type="submit">Registrar ingreso</button>
+</form>
+
+<table>
+    <thead><tr><th>Fecha</th><th>Tanque</th><th>Litros</th><th>Factura</th></tr></thead>
+    <tbody>
+    {% for i in ingresos %}
+        <tr><td>{{ i['fecha'] }}</td><td>{{ i['identificador'] }}</td>
+            <td>{{ i['litros'] }} L</td><td>{{ i['nro_factura'] or '—' }}</td></tr>
+    {% else %}
+        <tr><td colspan="4" class="muted">Sin ingresos.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

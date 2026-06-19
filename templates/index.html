@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Panel de Control</h1>
+<p class="muted">{{ empresa['nombre'] }} &middot; {{ empresa['ciudad'] }}</p>
+
+<div class="cards">
+    <div class="card stat"><span class="num">{{ tanques|length }}</span><span>Tanques</span></div>
+    <div class="card stat"><span class="num">{{ n_clientes }}</span><span>Clientes</span></div>
+    <div class="card stat"><span class="num">{{ n_ventas }}</span><span>Ventas</span></div>
+</div>
+
+<h2>Estado de Tanques</h2>
+<div class="cards">
+{% for ti in tanques %}
+    <div class="card tank {% if ti.alerta %}alert{% endif %}">
+        <div class="tank-head">
+            <strong>{{ ti.t['identificador'] }}</strong>
+            <span class="badge">{{ ti.t['tipo_carburante'] }}</span>
+        </div>
+        <div class="bar"><div class="fill" style="width: {{ ti.pct }}%"></div></div>
+        <div class="tank-info">
+            <span>{{ ti.stock }} / {{ ti.t['capacidad_maxima'] }} L</span>
+            <span>{{ ti.pct }}%</span>
+        </div>
+        {% if ti.alerta %}<div class="warn-text">⚠ Stock bajo el mínimo</div>{% endif %}
+    </div>
+{% else %}
+    <p class="muted">No hay tanques. <a href="{{ url_for('tanques') }}">Registrar uno</a>.</p>
+{% endfor %}
+</div>
+{% endblock %}

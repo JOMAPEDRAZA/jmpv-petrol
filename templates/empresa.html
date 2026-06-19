@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Configuración de la Empresa</h1>
+<form method="post" class="form">
+    <h3>Datos institucionales</h3>
+    <label>Nombre de la estación
+        <input name="nombre" value="{{ emp['nombre'] }}" required></label>
+    <label>NIT / Identificación tributaria
+        <input name="nit" value="{{ emp['nit'] }}" required></label>
+    <label>Dirección
+        <input name="direccion" value="{{ emp['direccion'] or '' }}"></label>
+    <label>Ciudad
+        <input name="ciudad" value="{{ emp['ciudad'] or '' }}"></label>
+    <label>Contacto
+        <input name="contacto" value="{{ emp['contacto'] or '' }}"></label>
+
+    <h3>Parámetros de control</h3>
+    <label>Factor de holgura (%)
+        <input type="number" step="0.1" name="factor_holgura"
+               value="{{ (emp['factor_holgura'] * 100)|round(1) }}" required></label>
+    <label>Días de evaluación
+        <input type="number" name="dias_evaluacion"
+               value="{{ emp['dias_evaluacion'] }}" required></label>
+    <label>Cupo base inicial (litros, cliente nuevo)
+        <input type="number" step="0.1" name="cupo_base_inicial"
+               value="{{ emp['cupo_base_inicial'] }}" required></label>
+
+    <button type="submit">Guardar configuración</button>
+</form>
+{% endblock %}

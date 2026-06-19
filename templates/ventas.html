@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Nueva Venta Controlada</h1>
+
+<div class="sale-grid">
+    <form method="post" action="{{ url_for('procesar_venta') }}" class="form" id="saleForm">
+        <label>Placa del vehículo
+            <input name="placa" id="placa" placeholder="ABC123" autocomplete="off" required></label>
+        <button type="button" id="btnConsultar" class="secondary">Consultar cliente</button>
+
+        <div id="infoCliente" class="info-box hidden"></div>
+
+        <label>Tanque / Carburante
+            <select name="tanque_id" required>
+                {% for t in tanques %}
+                <option value="{{ t['id'] }}">{{ t['identificador'] }} ({{ t['tipo_carburante'] }})</option>
+                {% endfor %}
+            </select></label>
+
+        <label>Litros solicitados
+            <input type="number" step="0.1" name="litros" id="litros" required></label>
+
+        <div id="alertaLimite" class="flash warn hidden"></div>
+
+        <button type="submit" id="btnProcesar">Procesar venta</button>
+    </form>
+
+    <div class="recent">
+        <h3>Últimas ventas</h3>
+        <table>
+            <thead><tr><th>Fecha</th><th>Placa</th><th>Litros</th><th>Estado</th></tr></thead>
+            <tbody>
+            {% for v in ventas %}
+                <tr>
+                    <td>{{ v['fecha'] }}</td><td>{{ v['placa'] }}</td>
+                    <td>{{ v['litros'] }} L</td>
+                    <td>{% if v['limitada'] %}<span class="badge bad">Limitada</span>
+                        {% else %}<span class="badge ok">OK</span>{% endif %}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">Sin ventas.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let limiteActual = null;
+
+document.getElementById("btnConsultar").addEventListener("click", consultar);
+document.getElementById("placa").addEventListener("blur", consultar);
+document.getElementById("litros").addEventListener("input", validar);
+
+async function consultar() {
+    const placa = document.getElementById("placa").value.trim();
+    const box = document.getElementById("infoCliente");
+    if (!placa) return;
+    const r = await fetch("/api/consultar_cliente?placa=" + encodeURIComponent(placa));
+    const d = await r.json();
+    box.classList.remove("hidden");
+
+    if (!d.existe) {
+        box.innerHTML = "Cliente <b>nuevo</b>. Se registrará automáticamente al vender. " +
+                        "Cupo base inicial se aplicará.";
+        limiteActual = null;
+        return;
+    }
+    if (d.suspendido) {
+        box.innerHTML = "<span style='color:#c0392b'>Cliente <b>SUSPENDIDO</b>. Venta no autorizada.</span>";
+        limiteActual = 0;
+        validar();
+        return;
+    }
+    limiteActual = d.limite;
+    box.innerHTML = `<b>${d.nombre}</b> (${d.tipo})<br>` +
+        `Promedio semanal: ${d.promedio_semanal} L<br>` +
+        `<b>Límite permitido esta semana: ${d.limite} L</b>` +
+        (d.es_nuevo ? " <i>(cupo base — cliente sin historial)</i>" : "");
+    validar();
+}
+
+function validar() {
+    const litros = parseFloat(document.getElementById("litros").value || "0");
+    const alerta = document.getElementById("alertaLimite");
+    const btn = document.getElementById("btnProcesar");
+    if (limiteActual !== null && litros > limiteActual) {
+        alerta.classList.remove("hidden");
+        alerta.textContent = `La cantidad (${litros} L) excede el límite (${limiteActual} L). ` +
+                             `Se despachará sólo el tope permitido.`;
+        btn.classList.add("disabled-look");
+    } else {
+        alerta.classList.add("hidden");
+        btn.classList.remove("disabled-look");
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Clientes</h1>
+
+<form method="post" class="form inline">
+    <label>CI / NIT <input name="ci_nit" required></label>
+    <label>Nombre / Razón Social <input name="nombre" required></label>
+    <label>Placa <input name="placa" placeholder="ABC123" required></label>
+    <label>Tipo
+        <select name="tipo_cliente">
+            <option value="Particular">Particular</option>
+            <option value="Transporte Publico">Transporte Público</option>
+            <option value="Empresa">Empresa</option>
+        </select></label>
+    <label>Estado
+        <select name="estado">
+            <option value="Activo">Activo</option>
+            <option value="Suspendido">Suspendido</option>
+        </select></label>
+    <button type="submit">Registrar</button>
+</form>
+
+<table>
+    <thead><tr><th>CI/NIT</th><th>Nombre</th><th>Placa</th><th>Tipo</th><th>Estado</th></tr></thead>
+    <tbody>
+    {% for c in clientes %}
+        <tr>
+            <td>{{ c['ci_nit'] }}</td><td>{{ c['nombre'] }}</td>
+            <td>{{ c['placa'] }}</td><td>{{ c['tipo_cliente'] }}</td>
+            <td><span class="badge {{ 'ok' if c['estado']=='Activo' else 'bad' }}">{{ c['estado'] }}</span></td>
+        </tr>
+    {% else %}
+        <tr><td colspan="5" class="muted">Sin clientes.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
